@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Mis Notas</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:-apple-system;background:#f5f5f5;padding:20px;}
+        .container{max-width:600px;margin:0 auto;}
+        h1{font-size:28px;color:#333;margin-bottom:20px;text-align:center;}
+        .input-area{background:white;padding:15px;border-radius:12px;margin-bottom:20px;}
+        textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:16px;margin-bottom:10px;}
+        button{background:#007aff;color:white;border:none;padding:12px;border-radius:8px;font-size:16px;font-weight:600;width:100%;cursor:pointer;}
+        .nota{background:white;padding:15px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;}
+        .nota-texto{flex:1;font-size:16px;word-break:break-word;}
+        .nota-fecha{font-size:11px;color:#999;margin-top:8px;}
+        .eliminar{background:#ff3b30;padding:8px 12px;width:auto;margin-left:10px;cursor:pointer;}
+        .vacio{text-align:center;color:#999;padding:40px;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Mis Notas</h1>
+        <div class="input-area">
+            <textarea id="contenido" rows="3" placeholder="Escribe tu nota..."></textarea>
+            <button id="guardarBtn">+ Guardar</button>
+        </div>
+        <div id="listaNotas"></div>
+    </div>
+    <script>
+        let notas = [];
+        function cargarNotas(){
+            let guardadas = localStorage.getItem('notas');
+            if(guardadas) notas = JSON.parse(guardadas);
+            mostrarNotas();
+        }
+        function guardarNotas(){
+            localStorage.setItem('notas', JSON.stringify(notas));
+        }
+        function mostrarNotas(){
+            let contenedor = document.getElementById('listaNotas');
+            if(notas.length === 0){
+                contenedor.innerHTML = '<div class="vacio">✨ Sin notas. ¡Crea una!</div>';
+                return;
+            }
+            contenedor.innerHTML = '';
+            for(let i=0; i<notas.length; i++){
+                let nota = notas[i];
+                let div = document.createElement('div');
+                div.className = 'nota';
+                div.innerHTML = '<div style="flex:1"><div class="nota-texto">'+escapeHTML(nota.texto)+'</div><div class="nota-fecha">'+nota.fecha+'</div></div><button class="eliminar" data-index="'+i+'">🗑️</button>';
+                contenedor.appendChild(div);
+            }
+            document.querySelectorAll('.eliminar').forEach(btn=>{
+                btn.addEventListener('click',function(){
+                    let idx = parseInt(this.getAttribute('data-index'));
+                    notas.splice(idx,1);
+                    guardarNotas();
+                    mostrarNotas();
+                });
+            });
+        }
+        function escapeHTML(t){
+            if(!t) return '';
+            return t.replace(/[&<>]/g, function(m){
+                if(m === '&') return '&amp;';
+                if(m === '<') return '&lt;';
+                if(m === '>') return '&gt;';
+                return m;
+            });
+        }
+        function agregarNota(){
+            let texto = document.getElementById('contenido').value.trim();
+            if(texto === ''){alert('Escribe algo'); return;}
+            let fecha = new Date();
+            let fechaStr = fecha.getDate()+'/'+(fecha.getMonth()+1)+'/'+fecha.getFullYear()+' '+fecha.getHours()+':'+fecha.getMinutes().toString().padStart(2,'0');
+            notas.unshift({texto:texto, fecha:fechaStr});
+            guardarNotas();
+            mostrarNotas();
+            document.getElementById('contenido').value = '';
+        }
+        document.getElementById('guardarBtn').addEventListener('click', agregarNota);
+        cargarNotas();
+    </script>
+</body>
+</html>
